@@ -2,8 +2,8 @@
 
 The implementation in `src/rocket_landing` is a local free-flight model for
 recovery-landing studies. The plant evaluates gravity, aerodynamics, and thrust;
-the simulation layer propagates it and collects Jacobians. No rocket trajectory
-optimizer or feedback controller is implemented.
+the simulation layer propagates it and collects Jacobians. Optimization, feedback
+and the ground plane are separate; see the [landing notes](landing.md).
 
 ## Frames, state, and input
 

@@ -5,9 +5,21 @@ landing. The model combines gravity, aerodynamics, and abstract thrust, with
 quaternion attitude and a three-component angular velocity. It provides
 nonlinear simulation and local linearizations for future trajectory optimization.
 
-The rocket implementation is the plant and simulation layer. It has no rocket
-controller or iLQR/AL-iLQR solver. The original pendulum optimization example is
+It also includes a landing test bed: a generic AL-iLQR solver, TVLQR tracking,
+and a simple ground plane. See the [landing notes](docs/landing.md). The original pendulum optimization example is
 preserved separately in [the pendulum documentation](docs/pendulum/README.md).
+
+## Run a landing
+
+After the installation below:
+
+```bash
+.venv/bin/python -m rocket_landing.landing nominal
+.venv/bin/python -m rocket_landing.landing all --output-dir outputs/landing
+```
+
+Scenarios are `nominal`, `divert`, and `hoverslam`. Each solves a constrained
+landing and then flies it with random errors, open loop and with TVLQR.
 
 ## Run a descent segment
 
@@ -125,6 +137,10 @@ src/
         simulation.py        Open-loop rollout and trajectory linearizations
         demo.py              Command-line scenarios and result exports
         plotting.py          Optional simulation figures
+        batched.py           Vectorized step and Jacobians for the optimizer
+        landing/             Landing problem, TVLQR, ground event, experiments
+    trajopt/
+        alilqr.py            Generic AL-iLQR; imports no plant
     pendulum_ilqr/
         plants/pendulum.py   Existing pendulum model
         controls/ilqr.py     Existing pendulum iLQR and AL-iLQR
@@ -135,9 +151,8 @@ docs/
     pendulum/                Original optimization notes and reference results
 ```
 
-The rocket plant does not import the pendulum solvers. This separation lets a
-future controls layer consume the rocket's dynamics and linearizations without
-moving propagation or load calculations into the optimizer.
+Dependencies point one way: `landing` uses the plant and `trajopt`; neither the
+plant nor `trajopt` knows about landing. The pendulum code stays separate.
 
 ## Validation
 
@@ -169,7 +184,7 @@ Gravity is constant in a local world frame; wind is uniform and density follows
 an exponential profile.
 
 Thrust is a directly commanded body force at a fixed application point. The
-plant has no throttle or gimbal dynamics, thrust limits, ground contact,
-clipping, state estimator, or controller. Inertia and load offsets remain fixed
+plant itself has no throttle or gimbal dynamics, thrust limits, ground contact,
+or state estimator. Limits, touchdown, and control live in `landing`. Inertia and load offsets remain fixed
 even when mass depletion is enabled. These assumptions and the finite-difference
 linearization limits are detailed in [the model notes](docs/rocket-model.md).
