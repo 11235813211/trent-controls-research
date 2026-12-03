@@ -22,3 +22,8 @@ outputs/
 .env
 .env.*
 !.env.example
+
+# Local write-ups (Overleaf) and the script that builds them
+overleaf/
+overleaf.zip
+studies/make_overleaf_figures.py
